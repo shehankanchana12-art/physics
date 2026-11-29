@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ChevronRight, Info, RotateCcw } from "lucide-react";
 import { Bi, useLang } from "../lib/language";
 import { fmt } from "../lib/theme";
@@ -58,13 +58,50 @@ export function Slider({
   hint?: string;
 }) {
   const id = useId();
+  // Typing is kept in a draft so partial input ("1.", "-") does not fight the slider.
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? String(Number(value.toFixed(6)));
+
+  const commit = (raw: string | null) => {
+    if (raw !== null && raw.trim() !== "") {
+      const n = Number(raw.replace(",", "."));
+      if (Number.isFinite(n)) {
+        const clamped = Math.min(max, Math.max(min, n));
+        const snapped = min + Math.round((clamped - min) / step) * step;
+        onChange(Number(snapped.toFixed(6)));
+      }
+    }
+    setDraft(null);
+  };
+
   return (
     <div>
       <label htmlFor={id} className="field-label">
         <Bi si={label} en={en} enClass="en block" className="leading-snug" />
-        <span className="shrink-0 rounded-md border border-white/10 bg-ink-900 px-1.5 py-0.5 font-mono text-[11.5px] text-aqua-400">
-          {fmt(value, digits)}
-          {unit ? <span className="ml-0.5 text-[9.5px] text-slate-500">{unit}</span> : null}
+        <span className="flex shrink-0 items-center gap-1">
+          <input
+            type="number"
+            inputMode="decimal"
+            min={min}
+            max={max}
+            step={step}
+            value={shown}
+            aria-label={`${en ?? label} — type a value`}
+            title={`${fmt(value, digits)} ${unit ?? ""} · type to set exactly`}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={(e) => commit(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                commit((e.target as HTMLInputElement).value);
+                (e.target as HTMLInputElement).blur();
+              } else if (e.key === "Escape") {
+                setDraft(null);
+                (e.target as HTMLInputElement).blur();
+              }
+            }}
+            className="w-[4.75rem] rounded-md border border-white/10 bg-ink-900 px-1.5 py-0.5 text-right font-mono text-[11.5px] text-aqua-400 outline-none transition focus:border-aqua-400/60 focus:ring-1 focus:ring-aqua-400/25"
+          />
+          {unit ? <span className="text-[9.5px] text-slate-500">{unit}</span> : null}
         </span>
       </label>
       <input

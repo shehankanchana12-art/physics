@@ -2,11 +2,31 @@ import type { ReactNode } from "react";
 import { Move3d, Sparkles } from "lucide-react";
 import type { SimMeta } from "../data/syllabus";
 import { Canvas, type DrawFn } from "../components/Canvas";
-import { SimHeader } from "../components/ui";
+import { SimHeader, Slider } from "../components/ui";
 import { theme } from "../lib/theme";
 import { useLang } from "../lib/language";
 
 export type SimProps = { meta: SimMeta; onStudy: () => void };
+
+/** Simplified value used by the mechanics labs so equations stay easy to check. */
+export const DEFAULT_G = 10;
+
+export function GSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <Slider
+      label="ගුරුත්වජ ත්වරණය g"
+      en="Gravitational acceleration, g"
+      value={value}
+      min={0.5}
+      max={20}
+      step={0.1}
+      digits={1}
+      unit="m/s²"
+      onChange={onChange}
+      hint={`සරල ගණනයට g = ${DEFAULT_G} m s⁻² (පෘථිවිය ≈ 9.8, චන්ද්‍රයා ≈ 1.6)`}
+    />
+  );
+}
 
 export function SimShell({
   meta,

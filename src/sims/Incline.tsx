@@ -2,16 +2,16 @@ import { useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Slider, Stat } from "../components/ui";
 import { arrow, grid, label, theme } from "../lib/theme";
-import { SimShell, VectorButton, hud, canvasBars, type SimProps } from "./common";
+import { SimShell, VectorButton, hud, canvasBars, GSlider, DEFAULT_G, type SimProps } from "./common";
 
 export default function Incline({ meta, onStudy }: SimProps) {
   const [angle, setAngle] = useState(28);
   const [mu, setMu] = useState(0.18);
   const [mass, setMass] = useState(2);
+  const [g, setG] = useState(DEFAULT_G);
   const [vectors, setVectors] = useState(true);
   const phase = useRef(0);
 
-  const g = 9.8;
   const rad = (angle * Math.PI) / 180;
   const accel = g * (Math.sin(rad) - mu * Math.cos(rad));
   const sliding = accel > 0.02;
@@ -157,6 +157,7 @@ export default function Incline({ meta, onStudy }: SimProps) {
           <Slider label="ආනතියේ කෝණය" en="Angle of inclination, θ" value={angle} min={5} max={50} unit="°" onChange={setAngle} />
           <Slider label="ඝර්ෂණ සංගුණකය" en="Coefficient of friction, μ" value={mu} min={0} max={0.9} step={0.01} digits={2} onChange={setMu} />
           <Slider label="ස්කන්ධය" en="Mass, m" value={mass} min={1} max={10} unit="kg" onChange={setMass} />
+          <GSlider value={g} onChange={setG} />
           <button className="btn w-full justify-center text-[11px]" onClick={() => (phase.current = 0)}>
             <RotateCcw className="h-3 w-3" /> චලනය යළි අරඹන්න
           </button>

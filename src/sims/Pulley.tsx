@@ -1,14 +1,14 @@
 import { useRef, useState } from "react";
 import { Slider, Stat } from "../components/ui";
 import { arrow, grid, label, theme } from "../lib/theme";
-import { SimShell, VectorButton, hud, type SimProps } from "./common";
+import { SimShell, VectorButton, hud, GSlider, DEFAULT_G, type SimProps } from "./common";
 
 export default function Pulley({ meta, onStudy }: SimProps) {
   const [m1, setM1] = useState(4);
   const [m2, setM2] = useState(2);
+  const [g, setG] = useState(DEFAULT_G);
   const [vectors, setVectors] = useState(true);
   const phase = useRef(0);
-  const g = 9.8;
 
   const a = ((m1 - m2) * g) / (m1 + m2);
   const T = (2 * m1 * m2 * g) / (m1 + m2);
@@ -113,7 +113,7 @@ export default function Pulley({ meta, onStudy }: SimProps) {
       ["a", `${a.toFixed(2)} m/s²`],
       ["T", `${T.toFixed(1)} N`],
       ["Σm", `${(m1 + m2).toFixed(1)} kg`],
-      ["g", "9.8 m/s²"],
+      ["g", `${g.toFixed(1)} m/s²`],
     ]);
 
     // acceleration formula strip
@@ -136,6 +136,7 @@ export default function Pulley({ meta, onStudy }: SimProps) {
           <VectorButton on={vectors} onToggle={() => setVectors((v) => !v)} />
           <Slider label="වම් ස්කන්ධය m₁" en="Left mass, m₁" value={m1} min={0.5} max={10} step={0.5} digits={1} unit="kg" onChange={setM1} />
           <Slider label="දකුණු ස්කන්ධය m₂" en="Right mass, m₂" value={m2} min={0.5} max={10} step={0.5} digits={1} unit="kg" onChange={setM2} />
+          <GSlider value={g} onChange={setG} />
           <div className="rounded-lg border border-white/[0.06] bg-ink-900/50 p-2.5 text-[10.5px] leading-relaxed text-slate-400">
             තන්තුව ඇදී නොයන හා කප්පිය සැහැල්ලු නම් ස්කන්ධ දෙකට එකම ත්වරණ අගයක් ඇත. m₁ = m₂ විට a = 0 බව පරීක්ෂා කරන්න.
           </div>

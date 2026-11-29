@@ -1,16 +1,15 @@
 import { useRef, useState } from "react";
-import { Slider, Segmented, Stat } from "../components/ui";
+import { Slider, Stat } from "../components/ui";
 import { arrow, grid, label, theme } from "../lib/theme";
-import { SimShell, VectorButton, hud, canvasBars, type SimProps } from "./common";
+import { SimShell, VectorButton, hud, canvasBars, GSlider, DEFAULT_G, type SimProps } from "./common";
 
 export default function Projectile({ meta, onStudy }: SimProps) {
   const [u, setU] = useState(28);
   const [angle, setAngle] = useState(45);
-  const [planet, setPlanet] = useState<"earth" | "moon" | "mars">("earth");
+  const [g, setG] = useState(DEFAULT_G);
   const [vectors, setVectors] = useState(true);
   const phase = useRef(0);
 
-  const g = planet === "earth" ? 9.8 : planet === "moon" ? 1.62 : 3.72;
   const rad = (angle * Math.PI) / 180;
   const vx = u * Math.cos(rad);
   const vy0 = u * Math.sin(rad);
@@ -155,17 +154,7 @@ export default function Projectile({ meta, onStudy }: SimProps) {
           <VectorButton on={vectors} onToggle={() => setVectors((v) => !v)} />
           <Slider label="ආරම්භක ප්‍රවේගය" en="Initial speed, u" value={u} min={10} max={60} unit="m/s" onChange={setU} />
           <Slider label="දියත් කෝණය" en="Launch angle, θ" value={angle} min={5} max={85} unit="°" onChange={setAngle} />
-          <Segmented
-            label="ගුරුත්ව ත්වරණය"
-            en="Gravitational acceleration"
-            value={planet}
-            onChange={setPlanet}
-            options={[
-              { value: "earth", label: "පෘථිවිය", en: "9.8" },
-              { value: "moon", label: "චන්ද්‍රයා", en: "1.62" },
-              { value: "mars", label: "අඟහරු", en: "3.72" },
-            ]}
-          />
+          <GSlider value={g} onChange={setG} />
           <p className="rounded-lg border border-white/[0.06] bg-ink-900/50 p-2 text-[10.5px] leading-relaxed text-slate-400">
             දෛශික ON කළ විට ප්‍රවේගයේ තිරස් (vx) සහ සිරස් (vy) සංරචක වෙන් වී පෙනේ. උපරිම උසේදී vy = 0 වුවත් vx
             වෙනස් නොවන බව නිරීක්ෂණය කරන්න.

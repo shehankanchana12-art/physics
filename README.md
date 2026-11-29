@@ -46,5 +46,3 @@ src/
   sims/                   one component per simulation + shared shell
   lib/                    theme/palette, canvas drawing helpers, bilingual context
 ```
-
-<!-- pages: actions build -->

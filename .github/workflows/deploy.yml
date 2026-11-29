@@ -26,22 +26,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - uses: actions/configure-pages@v5
-      # A Pages site left on "deploy from a branch" keeps serving the raw source
-      # even when deploy-pages reports success, so make the source explicit.
-      - name: Point Pages at the Actions build
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          repo="${{ github.repository }}"
-          echo "Pages config before:"
-          curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$repo/pages" | head -c 500
-          echo
-          curl -sS -f --retry 2 -X PUT -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/$repo/pages" \
-            -d '{"build_type":"workflow"}'
-          echo
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -53,5 +37,27 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      # When the repository still has Pages set to "deploy from a branch", GitHub
+      # also builds the raw branch and it can finish after this deployment,
+      # replacing the built site with unprocessed sources. Let that build settle
+      # first so the artifact uploaded above is the newest deployment.
+      - name: Wait for GitHub's branch Pages build to settle
+        run: |
+          for i in $(seq 1 40); do
+            pending=$(curl -sS "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs?per_page=30" \
+              | python3 -c "
+          import json, os, sys
+          sha = os.environ['GITHUB_SHA']
+          runs = json.load(sys.stdin).get('workflow_runs', [])
+          print(sum(1 for r in runs
+                    if r['name'] == 'pages build and deployment'
+                    and r['head_sha'] == sha
+                    and r['status'] != 'completed'))
+          " 2>/dev/null || echo 0)
+            echo "pending branch Pages builds: ${pending:-0}"
+            if [ "${pending:-0}" = "0" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "Branch build did not settle in time; deploying anyway."
       - id: deployment
         uses: actions/deploy-pages@v4
